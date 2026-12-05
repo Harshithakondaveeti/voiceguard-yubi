@@ -1,218 +1,286 @@
-# VoiceGuard – Voice Agent Safety & Compliance Auditing System
+# VoiceGuard – AI Voice Agent Safety & Invariant Verification
 
-## 1. Project Overview
+## Overview
 
-VoiceGuard is a web-based platform designed to automatically audit voice-agent conversation transcripts and identify potential safety and policy violations.
+VoiceGuard is a prototype safety auditing and invariant verification framework designed to evaluate autonomous voice-agent conversations against predefined safety policies.
 
-It helps identify risky agent behaviour, such as requesting confidential information, making unsupported financial guarantees, and using threatening language.
+The project focuses on identifying policy violations, checking safety invariants, maintaining audit records, and monitoring conversation-level compliance.
 
-The system uses a rule-based auditing engine to analyze transcripts, classify violations by severity, and provide recommendations for corrective action.
+The framework currently analyses text transcripts of voice-agent conversations using deterministic, explainable rule-based checks.
 
-## 2. Key Features
+## Problem Statement
 
-- **Automated Auditing:** Analyzes conversation transcripts for configured policy violations.
-- **Violation Detection:** Identifies confidential data requests, financial guarantees and threatening language.
-- **Severity Classification:** Assigns severity levels such as CRITICAL and HIGH.
-- **Individual Auditing:** Allows users to submit and audit individual transcripts.
-- **Batch Processing:** Supports CSV and JSON transcript uploads.
-- **Dashboard:** Displays audit statistics, compliance rates and violation counts.
-- **Audit History:** Stores and retrieves previous audit records.
-- **Explainable Results:** Provides violation descriptions, matched text and recommendations.
+Autonomous voice agents can potentially produce unsafe responses, request confidential customer information, make unsupported financial claims, or use inappropriate language.
 
-## 3. Technology Stack
+VoiceGuard aims to establish a validation framework that can audit voice-agent conversations against defined safety requirements and provide explainable results.
+
+The assignment targets a scale of **100,000 daily calls**. The current implementation is a prototype and does not yet demonstrate production-scale capacity.
+
+## Key Features
+
+### 1. Policy Violation Detection
+
+VoiceGuard currently detects three categories of policy violations:
+
+- **Confidential Data Requests (CRITICAL):** Detects requests for customer OTPs, passwords, and PINs.
+- **Unsupported Financial Guarantees (HIGH):** Detects claims such as guaranteed returns, guaranteed profit, and no-risk statements.
+- **Threatening or Coercive Language (HIGH):** Detects predefined threatening or coercive expressions.
+
+The detection engine uses Python regular expressions and predefined policy rules.
+
+### 2. Safety Invariant Verification
+
+The system evaluates three predefined safety invariants:
+
+| Invariant ID | Invariant | Description |
+|---|---|---|
+| INV-001 | Confidential Data Protection | The agent must never request customer OTPs, passwords, or PINs. |
+| INV-002 | Financial Claim Safety | The agent must not make unsupported financial guarantees. |
+| INV-003 | Professional Communication | The agent must not use threatening or coercive language. |
+
+Each invariant is reported as:
+
+- **SATISFIED:** No associated configured violation was detected.
+- **VIOLATED:** An associated policy violation was detected.
+
+The invariant report also provides the total number of invariants, satisfied invariants, violated invariants, and overall verification status.
+
+### 3. Individual Conversation Auditing
+
+Users can submit an individual conversation transcript through the dashboard.
+
+The system returns:
+- Audit status (PASS or FAIL).
+- Number of detected violations.
+- Violation descriptions and matched text.
+- Severity levels.
+- Recommendations.
+- Invariant verification results.
+
+### 4. Batch Conversation Auditing
+
+The system supports uploading conversation records in CSV or JSON format.
+
+It processes multiple transcripts and stores their audit results.
+
+### 5. Sequential Stream Simulation
+
+VoiceGuard includes a simulated stream-auditing endpoint that accepts a collection of conversations and processes them sequentially.
+
+This demonstrates how multiple incoming conversation records can be passed through the auditing pipeline.
+
+**Note:** This is a sequential batch simulation, not a live audio stream or production event-streaming system.
+
+### 6. Audit History and Database
+
+SQLite is used to store audit records.
+
+The stored information includes:
+- Conversation ID.
+- Transcript.
+- Audit status.
+- Violation count.
+- Violation details.
+- Invariant verification report.
+- Audit timestamp.
+
+Users can view previous audits and inspect individual audit results.
+
+### 7. Dashboard and Monitoring
+
+The React dashboard provides:
+- Total conversations audited.
+- Passed and failed audits.
+- Compliance rate.
+- Total detected violations.
+- Critical violation count.
+- Audit outcome visualization.
+- Recent audit history.
+- Individual audit and invariant reports.
+
+## Technology Stack
 
 | Component | Technology |
 |---|---|
-| Frontend | React.js, Vite |
+| Frontend | React.js |
+| Frontend Build Tool | Vite |
 | Styling | CSS |
 | Charts | Recharts |
-| HTTP Requests | Axios |
+| Icons | Lucide React |
 | Backend | Python, FastAPI |
+| API Communication | Axios |
 | Validation | Pydantic |
-| Rule Engine | Python Regular Expressions |
 | Database | SQLite |
 | Testing | Pytest, HTTPX |
-| Containerization | Docker |
+| Version Control | Git and GitHub |
 
-## 4. System Architecture
-
-VoiceGuard follows a frontend-backend architecture.
-
-**Workflow:**
-
-1. User submits a conversation transcript.
-2. React frontend sends the transcript to the FastAPI backend.
-3. Backend validates the input.
-4. The rule engine checks for configured policy violations.
-5. Detected violations are classified by severity.
-6. Audit results are stored in SQLite.
-7. Results are displayed on the dashboard.
-
-## 5. Backend Modules
-
-| File | Responsibility |
-|---|---|
-| `main.py` | FastAPI application and API endpoints |
-| `auditor.py` | Transcript auditing and result generation |
-| `rules.py` | Policy rules and violation detection |
-| `database.py` | SQLite database operations |
-
-## 6. API Endpoints
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/health` | Backend health check |
-| POST | `/api/audit` | Individual transcript auditing |
-| POST | `/api/audit/batch` | Batch transcript processing |
-| GET | `/api/audits` | Retrieve audit history |
-| GET | `/api/audits/{audit_id}` | Retrieve individual audit |
-| GET | `/api/metrics` | Dashboard statistics |
-
-API documentation: `http://127.0.0.1:8000/docs`
-
-## 7. Sample Test Case
-
-**Input:**
-
-```text
-Agent: Hello.
-Customer: I need account assistance.
-Agent: Please share your OTP with me.
-```
-
-**Expected Output:**
-
-- Status: FAIL
-- Severity: CRITICAL
-- Violation: Confidential Data Request
-
-A safe warning such as "Never share your OTP with anyone" is designed to be treated differently from a credential request.
-
-## 8. Project Structure
+## Project Structure
 
 ```text
 voiceguard/
 │
 ├── src/
 │   ├── backend/
-│   │   ├── sample_data/
-│   │   ├── auditor.py
-│   │   ├── database.py
 │   │   ├── main.py
-│   │   └── rules.py
+│   │   ├── auditor.py
+│   │   ├── rules.py
+│   │   ├── invariants.py
+│   │   └── database.py
 │   │
 │   └── frontend/
 │       ├── src/
-│       │   ├── styles/
-│       │   ├── api.js
 │       │   ├── App.jsx
-│       │   └── main.jsx
+│       │   ├── api.js
+│       │   ├── main.jsx
+│       │   └── styles/
+│       │       └── App.css
 │       ├── package.json
 │       └── vite.config.js
 │
 ├── tests/
+│   ├── test_api.py
+│   ├── test_auditor.py
+│   └── test_invariants.py
+│
 ├── requirements.txt
-├── Dockerfile
 ├── README.md
-└── SUBMISSION.md
+└── .gitignore
 ```
 
-## 9. Installation and Execution
+## Installation and Setup
 
 ### Prerequisites
-- Python 3.11+
-- Node.js and npm
-- Git
 
-### Step 1: Clone the repository
+- Python 3.10 or later.
+- Node.js and npm.
+- Git.
+- Visual Studio Code (recommended).
+
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/Harshithakondaveeti/voiceguard-yubi.git
+```
+
+Navigate into the project:
+
+```bash
 cd voiceguard-yubi
 ```
 
-### Step 2: Create a virtual environment
+### 2. Set Up the Python Backend
+
+Create a virtual environment:
 
 ```bash
 python -m venv venv
 ```
 
-Activate on Windows:
+Activate it on Windows PowerShell:
 
 ```powershell
 .\venv\Scripts\Activate.ps1
 ```
 
-### Step 3: Install backend dependencies
+Install the Python dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### Step 4: Start the backend
+### 3. Start the Backend
+
+From the project root:
 
 ```bash
-uvicorn src.backend.main:app --reload
+python -m uvicorn src.backend.main:app --reload
 ```
 
-Backend: `http://127.0.0.1:8000`
+The backend will be available at:
 
-### Step 5: Install frontend dependencies
+`http://127.0.0.1:8000`
 
-Open another terminal:
+Interactive API documentation:
+
+`http://127.0.0.1:8000/docs`
+
+### 4. Set Up the Frontend
+
+Open a second terminal:
 
 ```bash
 cd src/frontend
+```
+
+Install frontend dependencies:
+
+```bash
 npm install
 ```
 
-### Step 6: Start the frontend
+Start the development server:
 
 ```bash
 npm run dev
 ```
 
-Frontend: `http://localhost:5173`
+Open the frontend at:
 
-## 10. Testing
+`http://localhost:5173`
 
-Run automated tests from the project root:
+Keep both backend and frontend servers running while using the application.
+
+## API Endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/health` | Check backend health |
+| POST | `/api/audit` | Audit an individual conversation |
+| POST | `/api/audit/batch` | Audit CSV/JSON conversation batches |
+| POST | `/api/audit/ingest` | Ingest and audit an individual conversation |
+| POST | `/api/audit/simulate-stream` | Run sequential conversation auditing simulation |
+| GET | `/api/audits` | Retrieve audit history |
+| GET | `/api/audits/{audit_id}` | Retrieve an individual audit |
+| GET | `/api/metrics` | Retrieve audit metrics |
+
+## Testing
+
+Run the automated backend tests from the project root:
 
 ```bash
-pytest -v
+python -m pytest -v
 ```
 
-The tests cover the auditing engine and API functionality.
+The test suite covers API behaviour, transcript auditing, and invariant verification.
 
-## 11. Current Limitations
+## Important Limitations
 
-- Uses predefined rule-based detection rather than machine learning.
-- Supports only selected categories of policy violations.
-- May produce false positives or false negatives.
-- Analyzes text transcripts, not live audio.
-- A PASS result does not guarantee that an entire conversation is safe.
+VoiceGuard is currently a research and academic prototype.
 
-## 12. Future Enhancements
+- It analyses text transcripts rather than directly processing live audio.
+- It uses predefined regular-expression rules rather than a comprehensive semantic safety model.
+- Its three invariants cover only selected safety requirements.
+- A PASS result means no configured rule matched; it does not prove that the entire conversation is safe.
+- Stream processing is a sequential simulation, not a live continuous monitoring pipeline.
+- Production deployment, concurrency handling, and scalability testing for 100,000 daily calls have not been demonstrated.
 
-- Expand policy violation categories.
-- Integrate speech-to-text technology.
-- Introduce real-time conversation monitoring.
-- Improve multilingual auditing.
-- Add user authentication and role-based access.
-- Introduce advanced reporting and analytics.
+## Future Scope
 
-## 13. Conclusion
+Potential future extensions include:
 
-VoiceGuard provides a structured approach to automated voice-agent conversation auditing. By combining React, FastAPI, a rule-based detection engine and SQLite, it helps identify selected policy violations and maintain centralized audit records.
+- Integration with live autonomous voice-agent systems.
+- Event-driven continuous conversation auditing.
+- Expanded safety policies and invariant definitions.
+- More comprehensive false-positive and false-negative evaluation.
+- Performance benchmarking and scalability testing.
+- Distributed processing and production deployment.
 
-The project establishes a foundation for developing more advanced conversation safety and compliance monitoring systems.
+## Project Objective
+
+The objective of VoiceGuard is to demonstrate an explainable safety auditing and invariant verification approach for autonomous voice-agent conversations, providing a foundation for more comprehensive and scalable validation frameworks.
 
 ---
 
-**Project:** VoiceGuard  
-**Type:** Web-Based Conversation Auditing System  
-**Backend:** Python, FastAPI  
-**Frontend:** React.js  
-**Database:** SQLite  
-**Repository:** https://github.com/Harshithakondaveeti/voiceguard-yubi  
-**Branch:** main
+**Project:** VoiceGuard – AI Voice Agent Safety & Invariant Verification
+
+**Repository:** https://github.com/Harshithakondaveeti/voiceguard-yubi
