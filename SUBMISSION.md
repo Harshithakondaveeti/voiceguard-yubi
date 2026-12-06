@@ -2,13 +2,13 @@
 
 **Problem:** AI Voice Agent Safety & Invariant Verification
 
-**Candidate:** [Your Full Name]
+**Candidate:** Kondaveeti Harshitha
 
-**Institution & Roll Identifier:** [University Name] | [Roll Number]
+**Institution & Roll Identifier:** VIT AP University | 23BCE8691
 
 **GitHub Repository:** https://github.com/Harshithakondaveeti/voiceguard-yubi
 
-**Target Commit SHA:** [Insert final commit SHA]
+**Target Commit SHA:** 16a0bca543212ce1ec23065bfc568957baba8b06
 
 ## 1. Problem Definition
 VoiceGuard is a prototype safety auditing and invariant verification framework designed to evaluate autonomous voice-agent conversations against predefined safety policies. It detects confidential data requests, unsupported financial guarantees, and threatening language, and generates explainable audit reports. The assignment targets continuous auditing at a scale of 100,000 daily calls.
